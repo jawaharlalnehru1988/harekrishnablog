@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import RichTextEditor from '@/components/RichTextEditor';
 import { Save, ArrowLeft, Upload, Globe } from 'lucide-react';
 import Link from 'next/link';
+import { blogService, type CreateBlogRequest } from '@/services/blogService';
 
 interface BlogFormData {
   blogTitle: string;
@@ -97,28 +98,26 @@ export default function AddBlogClient({ language }: AddBlogClientProps) {
     setIsLoading(true);
 
     try {
-      const response = await fetch(`https://dats-backend.vercel.app/blog/test/${language}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData),
-      });
+      // Use the blog service to create the blog post
+      const blogData: CreateBlogRequest = {
+        blogTitle: formData.blogTitle,
+        blogImgUrl: formData.blogImgUrl,
+        content: formData.content,
+        category: formData.category,
+        author: formData.author
+      };
 
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      const result = await response.json();
+      const result = await blogService.createBlog(blogData, language);
       
       // Show success message
       alert('Blog post created successfully!');
+      console.log('✅ Blog created:', result);
       
       // Redirect to the blog list or the new post
       router.push('/blog');
       
     } catch (error) {
-      console.error('Error creating blog post:', error);
+      console.error('❌ Error creating blog post:', error);
       alert('Failed to create blog post. Please try again.');
     } finally {
       setIsLoading(false);
